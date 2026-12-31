@@ -76,14 +76,26 @@ class SessionFileTests(unittest.TestCase):
         self.assertIsNone(state.claude_session_id_from_path(Path("/home/demo/.claude/projects/x") / f"{CLAUDE_ID}.json"))
 
     def test_session_id_from_arguments(self):
+        cases = [
+            (["claude", "--resume", CLAUDE_ID], CLAUDE_ID),
+            (["claude", f"--resume={CLAUDE_ID}"], CLAUDE_ID),
+            (["claude", "-r", CLAUDE_ID], CLAUDE_ID),
+            (["claude", f"-r={CLAUDE_ID}"], CLAUDE_ID),
+            (["codex", "--session-id", CODEX_ID], CODEX_ID),
+            (["codex", f"--session-id={CODEX_ID}"], CODEX_ID),
+            (["claude", "-r", "latest"], None),
+            (["claude", "--resume="], None),
+            (["claude", "--resume", f"{CLAUDE_ID}-cafe"], None),
+            (["claude", "--resume", "12345678-" + "-" * 27], None),
+            (["--resume", CLAUDE_ID], None),
+            (["claude", "--", "--resume", CLAUDE_ID], None),
+        ]
         with tempfile.TemporaryDirectory() as directory:
             process = Path(directory)
-            (process / "cmdline").write_bytes(b"claude\0--resume\0" + CLAUDE_ID.encode() + b"\0")
-            self.assertEqual(state.session_id_from_arguments(process), CLAUDE_ID)
-            (process / "cmdline").write_bytes(b"claude\0-r\0latest\0")
-            self.assertIsNone(state.session_id_from_arguments(process))
-            (process / "cmdline").write_bytes(b"codex\0--session-id=" + CODEX_ID.encode() + b"\0")
-            self.assertEqual(state.session_id_from_arguments(process), CODEX_ID)
+            for arguments, expected in cases:
+                with self.subTest(arguments=arguments):
+                    (process / "cmdline").write_bytes(("\0".join(arguments) + "\0").encode())
+                    self.assertEqual(state.session_id_from_arguments(process), expected)
 
 
 class SnapshotTests(unittest.TestCase):

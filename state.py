@@ -63,7 +63,7 @@ AGENT_NAMES = {"codex": "Codex", "claude": "Claude", "grok": "Grok", "agy": "Ant
 AGENTS = tuple(AGENT_NAMES)
 ENV_EXE = shutil.which("env") or "/usr/bin/env"
 TMUX_SOCKET = os.environ.get("CODEX_TMUX_RESUME_TMUX_SOCKET") or None
-UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F-]{27,}$")
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$")
 ROOT_CODEX_SOURCES = {"cli", "vscode"}
 CODEX_DEFAULT_BYPASS_FLAG = "--dangerously-bypass-approvals-and-sandbox"
 CODEX_BYPASS_FLAGS = ("--yolo", CODEX_DEFAULT_BYPASS_FLAG)
@@ -568,9 +568,11 @@ def claude_options_with_permission_mode(options: list[str], mode: Any) -> list[s
 
 
 def session_id_from_arguments(process_dir: Path) -> str | None:
-    arguments = process_arguments(process_dir)
+    arguments = process_arguments(process_dir)[1:]
     for index, argument in enumerate(arguments):
-        for option in ("--resume", "--session-id"):
+        if argument == "--":
+            break
+        for option in ("--resume", "--session-id", "-r"):
             prefix = f"{option}="
             if argument.startswith(prefix):
                 candidate = argument[len(prefix):]
@@ -580,10 +582,6 @@ def session_id_from_arguments(process_dir: Path) -> str | None:
                 candidate = arguments[index + 1]
                 if UUID_RE.match(candidate):
                     return candidate
-        if argument == "-r" and index + 1 < len(arguments):
-            candidate = arguments[index + 1]
-            if UUID_RE.match(candidate):
-                return candidate
     return None
 
 
