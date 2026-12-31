@@ -120,6 +120,7 @@ class CodexLaunchGoalTests(unittest.TestCase):
                         continue_turn=continue_turn,
                     )
                     with patch.object(state, "AUTO_CONTINUE", state.AUTO_CONTINUE_NEVER), \
+                         patch.object(state, "CODEX_PERMISSION_MODE", state.CODEX_PERMISSION_INHERIT), \
                          patch.object(state, "CODEX_EXE", EXECUTABLE), \
                          patch.object(state, "CONTINUE_PROMPT", "continue"), \
                          patch.object(state, "codex_goal_status", return_value=goal_status) as lookup, \
