@@ -38,7 +38,7 @@ class CodexGoalStatusTests(unittest.TestCase):
                 for status in GOAL_STATUSES:
                     with self.subTest(status=status):
                         self.assertEqual(state.codex_goal_status(status), status)
-                self.assertIsNone(state.codex_goal_status("future_status"))
+                self.assertIsNone(state.codex_goal_status("unknown"))
                 self.assertIsNone(state.codex_goal_status("not-recorded"))
 
     def test_missing_database_is_none(self):
